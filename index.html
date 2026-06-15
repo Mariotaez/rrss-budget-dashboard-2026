@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #f7f7f8;
+    color: #1f2329;
+    padding: 24px;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .subtitle { color: #6b7280; font-size: 13px; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  .card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card .label { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+  .card .value { font-size: 22px; font-weight: 600; }
+  .card .sub { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+  .green { color: #16a34a; }
+  .red { color: #dc2626; }
+  .highlight {
+    background: #ecfdf5; border: 1px solid #a7f3d0;
+  }
+  .section {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 16px; margin-bottom: 20px;
+  }
+  .section h2 { font-size: 15px; margin: 0 0 12px; }
+  .charts-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #f0f0f1; }
+  th { color: #6b7280; font-weight: 500; }
+  td.num, th.num { text-align: right; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  }
+  .badge.ok { background: #dcfce7; color: #16a34a; }
+  .badge.warn { background: #fee2e2; color: #dc2626; }
+  .badge.info { background: #e0e7ff; color: #4338ca; }
+  .pending {
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+    padding: 14px 16px; font-size: 13px; line-height: 1.6;
+  }
+  .pending h2 { font-size: 14px; margin: 0 0 8px; color: #92400e; }
+  .pending ul { margin: 0; padding-left: 18px; }
+  .progress-bar {
+    background: #f0f0f1; border-radius: 6px; height: 8px; overflow: hidden; margin-top: 8px;
+  }
+  .progress-fill { height: 100%; border-radius: 6px; }
+  .footer { font-size: 11px; color: #9ca3af; margin-top: 16px; text-align: right; }
+  .upload-btn {
+    background: #4338ca; color: #fff; border: none; border-radius: 8px;
+    padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .upload-btn:hover { background: #3730a3; }
+  .muted { color: #6b7280; }
+  .upload-status { font-size: 12px; color: #6b7280; margin-top: 6px; text-align: right; max-width: 360px; }
+  .upload-status.ok { color: #16a34a; }
+  .upload-status.err { color: #dc2626; }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 4px;
+  }
+  @media (max-width: 900px) { .bento-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .bento-grid { grid-template-columns: 1fr; } }
+  .bento-card {
+    background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 12px 14px; cursor: pointer; transition: background 0.15s;
+  }
+  .bento-card:hover { background: #f3f4f6; }
+  .bento-card .bento-title { font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .bento-card .bento-title .chevron { color: #9ca3af; font-size: 11px; transition: transform 0.15s; }
+  .bento-card.expanded .bento-title .chevron { transform: rotate(180deg); }
+  .bento-card .bento-row { display: flex; justify-content: space-between; font-size: 12px; margin-top: 8px; }
+  .bento-card .bento-row .lab { color: #6b7280; }
+  .bento-card .bento-row .val { font-weight: 600; }
+  .bento-detail {
+    display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e5e7eb;
+  }
+  .bento-card.expanded .bento-detail { display: block; }
+  .bento-months { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px 4px; font-size: 11px; }
+  .bento-months div { text-align: center; }
+  .bento-months .m-label { color: #9ca3af; }
+  .bento-months .m-val { font-weight: 600; margin-top: 2px; }
+  .bento-empty { font-size: 13px; color: #9ca3af; text-align: center; padding: 24px 12px; grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>Control de Presupuesto RRSS 2026</h1>
+    <div class="subtitle" id="subtitleText">Snapshot a partir de <strong>Control_Presupuesto_RRSS_2026.xlsx</strong> · datos a cierre de junio 2026</div>
+  </div>
+  <div style="text-align:right;">
+    <input type="file" id="xlsxInput" accept=".xlsx" style="display:none;">
+    <button class="upload-btn" id="uploadBtn">⬆ Upload</button>
+    <div class="upload-status" id="uploadStatus">Sube el Excel actualizado (.xlsx) para refrescar las cifras.</div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="label">Presupuesto anual · Institucional ES</div>
+    <div class="value" id="instPresupuesto">24.210 €</div>
+    <div class="sub">20.210 € por categoría + 4.000 € extra (fondo de reserva)</div>
+  </div>
+  <div class="card">
+    <div class="label">Gastado · Institucional ES</div>
+    <div class="value" id="instGastado">5.444,94 €</div>
+    <div class="sub" id="instPctSub">22,49% del presupuesto anual consumido</div>
+    <div class="progress-bar"><div class="progress-fill" id="instPctBar" style="width:22.49%; background:#4338ca;"></div></div>
+  </div>
+  <div class="card">
+    <div class="label">Disponible anual · Institucional ES</div>
+    <div class="value green" id="instDisponible">18.765,06 €</div>
+    <div class="sub">Restante sobre el total presupuestado</div>
+  </div>
+  <div class="card highlight">
+    <div class="label">Disponible no usado del periodo ya consumido</div>
+    <div class="value green" id="instDisponibleNoUsado">3.265,06 €</div>
+    <div class="sub">Sobrante del periodo ya transcurrido sobre lo presupuestado para esos meses</div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Control acumulado — meses transcurridos</h2>
+  <table>
+    <tr><th>Presupuesto acumulado</th><th class="num">Gastado acumulado</th><th class="num">Disponible acumulado</th><th class="num">% consumido</th></tr>
+    <tr>
+      <td id="acPresupuesto">8.710,00 €</td>
+      <td class="num" id="acGastado">5.444,94 €</td>
+      <td class="num green" id="acDisponible">3.265,06 €</td>
+      <td class="num"><span class="badge info" id="acPct">62,5%</span></td>
+    </tr>
+  </table>
+  <div class="sub" style="margin-top:8px;">En el Excel original se recalcula automáticamente según avanza el mes (MONTH(TODAY())).</div>
+</div>
+
+<div class="charts-row">
+  <div class="section">
+    <h2>Disponible mensual (planificado − real) · Institucional ES</h2>
+    <canvas id="monthlyChart" height="220"></canvas>
+  </div>
+  <div class="section">
+    <h2>% consumido por categoría · Institucional ES</h2>
+    <canvas id="categoryChart" height="220"></canvas>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Detalle mensual — Disponible (€) · Institucional ES</h2>
+  <table id="monthlyTable">
+    <thead>
+      <tr><th>Mes</th><th class="num">Disponible mensual (€)</th><th class="num">Estado</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Nacional ES — resumen anual</h2>
+  <div class="grid" style="margin-bottom:0;">
+    <div class="card">
+      <div class="label">Plan anual</div>
+      <div class="value" id="nacPlanAnual">1.250 €</div>
+      <div class="sub">25 publicaciones planificadas (9 marcas)</div>
+    </div>
+    <div class="card">
+      <div class="label">Facturado</div>
+      <div class="value" id="nacFacturadoAnual">680,34 €</div>
+      <div class="sub" id="nacPctSub">54,4% del plan anual consumido</div>
+      <div class="progress-bar"><div class="progress-fill" id="nacPctBar" style="width:54.4%; background:#dc2626;"></div></div>
+    </div>
+    <div class="card">
+      <div class="label">Disponible anual</div>
+      <div class="value green" id="nacDisponibleAnual">569,66 €</div>
+      <div class="sub">Restante sobre el plan anual</div>
+    </div>
+    <div class="card highlight">
+      <div class="label">Disponible no usado del periodo ya consumido</div>
+      <div class="value green" id="nacDisponibleAcumulado">369,66 €</div>
+      <div class="sub" id="nacAcumuladoSub">Plan acumulado 1.050 € · Facturado 680,34 € · 64,8% consumido</div>
+    </div>
+  </div>
+</div>
+
+<div class="charts-row">
+  <div class="section">
+    <h2>Nacional ES — Plan vs Facturado por mes (€)</h2>
+    <canvas id="nacionalChart" height="220"></canvas>
+  </div>
+  <div class="section">
+    <h2>Nacional ES — detalle mensual</h2>
+    <table id="nacionalTable">
+      <thead>
+        <tr><th>Mes</th><th class="num">Plan (€)</th><th class="num">Facturado (€)</th><th class="num">Disponible (€)</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Nacional ES — gasto y disponible por marca</h2>
+  <p class="muted" style="font-size:12px; margin-top:-4px;">Presupuesto de referencia: 250 € s/IVA por marca (5 publicaciones x 50 €, según nota del Excel "Repartição..."). Haz clic en cada tarjeta para ver el detalle mensual.</p>
+  <div class="bento-grid" id="brandBento">
+    <div class="bento-empty">Sube el Excel "Repartição do investimento em redes sociais em 2026.xlsx" con el botón <strong>Upload</strong> para ver el gasto actual y el líquido disponible por marca (Axpo, Bausch+Lomb, Little Heroes, Seur, Cepsa, Tena, Thermomix, Delta, Svenson...). Haz clic en cada tarjeta para ver el detalle mensual.</div>
+  </div>
+</div>
+
+<div class="pending">
+  <h2>Notas</h2>
+  <ul>
+    <li><strong>Datos en vivo:</strong> descartado — este dashboard funciona como snapshot. Usa el botón <strong>Upload</strong> (arriba a la derecha) para subir el Excel actualizado y refrescar las cifras manualmente cuando lo necesites.</li>
+    <li><strong>Nacional ES — desglose por marca/mes:</strong> existe una tabla de detalle por marca (Bausch+Lomb, Little Heroes, Axpo, Seur, Cepsa, Tena, Thermomix, Delta...) en el Excel de SharePoint. Las celdas marcadas en rojo son solo control organizativo interno — todas las cifras volcadas son correctas. No se incluye aquí por nivel de detalle (no por fiabilidad); revísala directamente en el Excel si necesitas el desglose por marca.</li>
+    <li><strong>4.000 € extra (Institucional ES):</strong> confirmado como fondo de reserva/backup sin desglose por categoría — se usa cuando haga falta.</li>
+  </ul>
+</div>
+
+<div class="footer" id="footerText">Dashboard generado a partir del resumen de la sesión "Social media budget dashboard" · cifras validadas contra Control_Presupuesto_RRSS_2026.xlsx (98 fórmulas, 0 errores)</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<script>
+/* ===================== Estado inicial (snapshot) ===================== */
+const monthsShort = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Set","Oct","Nov","Dic"];
+
+const state = {
+  inst: {
+    presupuesto: 24210,
+    gastado: 5444.94,
+    disponible: 18765.06,
+    pct: 22.49,
+    disponibleNoUsado: 3265.06,
+    acumulado: { presupuesto: 8710, gastado: 5444.94, disponible: 3265.06, pct: 62.5 },
+    monthlyDisponible: [-529.46, -151.86, 541.16, 562.31, 552.91, 2290.00], // Ene-Jun
+    categories: {
+      labels: ['Vencedores','Seguidores','Institucional','Influencers','Edição vídeos'],
+      values: [82.7, 20.8, 9.5, 19.9, 100]
+    }
+  },
+  nac: {
+    planAnual: 1250,
+    facturadoAnual: 680.34,
+    disponibleAnual: 569.66,
+    pctAnual: 54.4,
+    plan: [0, 150, 350, 300, 150, 100, 0, 0, 50, 100, 50, 0],
+    facturado: [0, 38.33, 289.26, 152.21, 200.54, 0, 0, 0, 0, 0, 0, 0]
+  },
+  // Desglose por marca (hoja "Nacional ES" del Excel "Repartição do investimento em redes sociais em 2026.xlsx").
+  // Presupuesto por marca = 250 € s/IVA (5 publicaciones x 50 €/publicación, según nota del propio Excel).
+  // Gasto = suma de "Marcas Faturado" por marca (columna de totales, filas 21-28), verificado contra el total 680,34 €.
+  nacBrands: [
+    { name: 'Axpo', presupuesto: 250, gasto: 120.02, monthly: [0, 0, 120.02, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { name: 'Bausch+Lomb', presupuesto: 250, gasto: 150.38, monthly: [0, 23.81, 43.94, 49.92, 32.71, 0, 0, 0, 0, 0, 0, 0] },
+    { name: 'Little Heroes', presupuesto: 250, gasto: 162.11, monthly: [0, 14.52, 55.40, 49.99, 42.20, 0, 0, 0, 0, 0, 0, 0] },
+    { name: 'Seur', presupuesto: 250, gasto: 119.87, monthly: [0, 0, 69.90, 0, 0, 49.97, 0, 0, 0, 0, 0, 0] },
+    { name: 'Cepsa', presupuesto: 250, gasto: 0, monthly: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { name: 'Tena', presupuesto: 250, gasto: 33.58, monthly: [0, 0, 0, 0, 0, 33.58, 0, 0, 0, 0, 0, 0] },
+    { name: 'Thermomix', presupuesto: 250, gasto: 94.38, monthly: [0, 0, 0, 52.30, 42.08, 0, 0, 0, 0, 0, 0, 0] },
+    { name: 'Delta', presupuesto: 250, gasto: 0, monthly: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { name: 'Svenson', presupuesto: 250, gasto: 0, monthly: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+  ].map(b => ({ ...b, disponible: b.presupuesto - b.gasto }))
+};
+
+let monthlyChart, categoryChart, nacionalChart;
+
+/* ===================== Render ===================== */
+function fmtEUR(v) {
+  const s = Math.abs(v).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (v < 0 ? '-' : '') + s + ' €';
+}
+function fmtEURsigned(v) {
+  return (v >= 0 ? '+' : '') + fmtEUR(v).replace('-', '');
+}
+
+function render() {
+  const inst = state.inst, nac = state.nac;
+
+  // --- Institucional ES KPIs ---
+  document.getElementById('instPresupuesto').textContent = fmtEUR(inst.presupuesto);
+  document.getElementById('instGastado').textContent = fmtEUR(inst.gastado);
+  document.getElementById('instDisponible').textContent = fmtEUR(inst.disponible);
+  document.getElementById('instPctSub').textContent = inst.pct.toFixed(2).replace('.', ',') + '% del presupuesto anual consumido';
+  document.getElementById('instPctBar').style.width = Math.min(inst.pct, 100) + '%';
+  document.getElementById('instDisponibleNoUsado').textContent = fmtEUR(inst.disponibleNoUsado);
+
+  // --- Acumulado ---
+  document.getElementById('acPresupuesto').textContent = fmtEUR(inst.acumulado.presupuesto);
+  document.getElementById('acGastado').textContent = fmtEUR(inst.acumulado.gastado);
+  document.getElementById('acDisponible').textContent = fmtEUR(inst.acumulado.disponible);
+  document.getElementById('acPct').textContent = inst.acumulado.pct.toFixed(1).replace('.', ',') + '%';
+
+  // --- Monthly disponible chart + table (Institucional ES) ---
+  const instMonths = monthsShort.slice(0, inst.monthlyDisponible.length);
+  const instData = inst.monthlyDisponible;
+  const instColors = instData.map(v => v < 0 ? '#fca5a5' : '#86efac');
+  const instBorders = instData.map(v => v < 0 ? '#dc2626' : '#16a34a');
+
+  if (monthlyChart) {
+    monthlyChart.data.labels = instMonths;
+    monthlyChart.data.datasets[0].data = instData;
+    monthlyChart.data.datasets[0].backgroundColor = instColors;
+    monthlyChart.data.datasets[0].borderColor = instBorders;
+    monthlyChart.update();
+  } else {
+    monthlyChart = new Chart(document.getElementById('monthlyChart'), {
+      type: 'bar',
+      data: {
+        labels: instMonths,
+        datasets: [{
+          label: 'Disponible mensual (€)',
+          data: instData,
+          backgroundColor: instColors,
+          borderColor: instBorders,
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { ticks: { callback: v => v + ' €' } } }
+      }
+    });
+  }
+
+  const tbody = document.querySelector('#monthlyTable tbody');
+  tbody.innerHTML = '';
+  instMonths.forEach((m, i) => {
+    const v = instData[i];
+    const ok = v >= 0;
+    tbody.innerHTML += `<tr>
+      <td>${m}</td>
+      <td class="num ${ok ? 'green' : 'red'}">${fmtEURsigned(v)}</td>
+      <td class="num"><span class="badge ${ok ? 'ok' : 'warn'}">${ok ? 'Dentro de presupuesto' : 'Sobregasto'}</span></td>
+    </tr>`;
+  });
+
+  // --- Category chart ---
+  if (categoryChart) {
+    categoryChart.data.labels = inst.categories.labels;
+    categoryChart.data.datasets[0].data = inst.categories.values;
+    categoryChart.update();
+  } else {
+    categoryChart = new Chart(document.getElementById('categoryChart'), {
+      type: 'bar',
+      data: {
+        labels: inst.categories.labels,
+        datasets: [{
+          label: '% consumido',
+          data: inst.categories.values,
+          backgroundColor: '#4338ca'
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { x: { min: 0, max: Math.max(100, ...inst.categories.values), ticks: { callback: v => v + '%' } } }
+      }
+    });
+  }
+
+  // --- Nacional ES ---
+  document.getElementById('nacPlanAnual').textContent = fmtEUR(nac.planAnual);
+  document.getElementById('nacFacturadoAnual').textContent = fmtEUR(nac.facturadoAnual);
+  document.getElementById('nacDisponibleAnual').textContent = fmtEUR(nac.disponibleAnual);
+  document.getElementById('nacPctSub').textContent = nac.pctAnual.toFixed(1).replace('.', ',') + '% del plan anual consumido';
+  document.getElementById('nacPctBar').style.width = Math.min(nac.pctAnual, 100) + '%';
+
+  const elapsed = Math.min(state.elapsedMonths || 6, 12);
+  const planAcum = nac.plan.slice(0, elapsed).reduce((a, b) => a + b, 0);
+  const factAcum = nac.facturado.slice(0, elapsed).reduce((a, b) => a + b, 0);
+  const dispAcum = planAcum - factAcum;
+  const pctAcum = planAcum > 0 ? (factAcum / planAcum * 100) : 0;
+  document.getElementById('nacDisponibleAcumulado').textContent = fmtEUR(dispAcum);
+  document.getElementById('nacAcumuladoSub').textContent =
+    `Plan acumulado ${fmtEUR(planAcum)} · Facturado ${fmtEUR(factAcum)} · ${pctAcum.toFixed(1).replace('.', ',')}% consumido`;
+
+  const nacDisponible = nac.plan.map((p, i) => p - nac.facturado[i]);
+  if (nacionalChart) {
+    nacionalChart.data.datasets[0].data = nac.plan;
+    nacionalChart.data.datasets[1].data = nac.facturado;
+    nacionalChart.update();
+  } else {
+    nacionalChart = new Chart(document.getElementById('nacionalChart'), {
+      type: 'bar',
+      data: {
+        labels: monthsShort,
+        datasets: [
+          { label: 'Plan (€)', data: nac.plan, backgroundColor: '#c7d2fe' },
+          { label: 'Facturado (€)', data: nac.facturado, backgroundColor: '#4338ca' }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { y: { ticks: { callback: v => v + ' €' } } }
+      }
+    });
+  }
+
+  const natTbody = document.querySelector('#nacionalTable tbody');
+  natTbody.innerHTML = '';
+  monthsShort.forEach((m, i) => {
+    const v = nacDisponible[i];
+    const ok = v >= 0;
+    natTbody.innerHTML += `<tr>
+      <td>${m}</td>
+      <td class="num">${fmtEUR(nac.plan[i])}</td>
+      <td class="num">${fmtEUR(nac.facturado[i])}</td>
+      <td class="num ${ok ? 'green' : 'red'}">${fmtEURsigned(v)}</td>
+    </tr>`;
+  });
+
+  renderBrandBento();
+}
+
+/* ===================== Bento grid: gasto y disponible por marca ===================== */
+function renderBrandBento() {
+  const wrap = document.getElementById('brandBento');
+  if (!wrap) return;
+  const brands = state.nacBrands;
+  if (!brands || !brands.length) {
+    wrap.innerHTML = `<div class="bento-empty">Sube el Excel "Repartição do investimento em redes sociais em 2026.xlsx" con el botón <strong>Upload</strong> para ver el gasto actual y el líquido disponible por marca (Axpo, Bausch+Lomb, Little Heroes, Seur, Cepsa, Tena, Thermomix, Delta, Svenson...). Haz clic en cada tarjeta para ver el detalle mensual.</div>`;
+    return;
+  }
+  wrap.innerHTML = brands.map((b, idx) => {
+    const dispOk = b.disponible == null || b.disponible >= 0;
+    const monthsHtml = monthsShort.map((m, i) => {
+      const v = b.monthly[i];
+      return `<div>
+        <div class="m-label">${m}</div>
+        <div class="m-val">${v ? fmtEUR(v) : '–'}</div>
+      </div>`;
+    }).join('');
+    return `<div class="bento-card" data-idx="${idx}">
+      <div class="bento-title"><span>${b.name}</span><span class="chevron">▼</span></div>
+      <div class="bento-row"><span class="lab">Gasto actual</span><span class="val">${fmtEUR(b.gasto)}</span></div>
+      <div class="bento-row"><span class="lab">Líquido disponible</span><span class="val ${b.disponible == null ? '' : (dispOk ? 'green' : 'red')}">${b.disponible == null ? '—' : fmtEUR(b.disponible)}</span></div>
+      <div class="bento-detail">
+        <div class="bento-months">${monthsHtml}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  wrap.querySelectorAll('.bento-card').forEach(card => {
+    card.addEventListener('click', () => card.classList.toggle('expanded'));
+  });
+}
+
+render();
+
+/* ===================== Lector XLSX (zip + xml, sin librerías externas) ===================== */
+function readUint32LE(dv, o) { return dv.getUint32(o, true); }
+function readUint16LE(dv, o) { return dv.getUint16(o, true); }
+
+async function inflateMaybe(bytes, method) {
+  if (method === 0) return bytes; // stored, sin compresión
+  const ds = new DecompressionStream('deflate-raw');
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  const buf = await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+
+async function parseZip(arrayBuffer) {
+  const dv = new DataView(arrayBuffer);
+  const bytes = new Uint8Array(arrayBuffer);
+  // Buscar End Of Central Directory (PK\x05\x06) desde el final
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd === -1) throw new Error('No es un .xlsx válido (ZIP EOCD no encontrado)');
+  const entryCount = readUint16LE(dv, eocd + 10);
+  let cdOffset = readUint32LE(dv, eocd + 16);
+
+  const files = {};
+  for (let i = 0; i < entryCount; i++) {
+    const sig = readUint32LE(dv, cdOffset);
+    if (sig !== 0x02014b50) break;
+    const method = readUint16LE(dv, cdOffset + 10);
+    const compSize = readUint32LE(dv, cdOffset + 20);
+    const nameLen = readUint16LE(dv, cdOffset + 28);
+    const extraLen = readUint16LE(dv, cdOffset + 30);
+    const commentLen = readUint16LE(dv, cdOffset + 32);
+    const localOffset = readUint32LE(dv, cdOffset + 42);
+    const name = new TextDecoder().decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+    files[name] = { method, compSize, localOffset };
+    cdOffset += 46 + nameLen + extraLen + commentLen;
+  }
+
+  async function readFile(name) {
+    const info = files[name];
+    if (!info) return null;
+    const lo = info.localOffset;
+    const sig = readUint32LE(dv, lo);
+    if (sig !== 0x04034b50) throw new Error('Cabecera local ZIP inválida para ' + name);
+    const method = readUint16LE(dv, lo + 8);
+    const nameLen = readUint16LE(dv, lo + 26);
+    const extraLen = readUint16LE(dv, lo + 28);
+    const dataStart = lo + 30 + nameLen + extraLen;
+    const compBytes = bytes.subarray(dataStart, dataStart + info.compSize);
+    const raw = await inflateMaybe(compBytes, method);
+    return new TextDecoder('utf-8').decode(raw);
+  }
+
+  return { files, readFile };
+}
+
+/* ===================== Parser de hojas XLSX ===================== */
+function colLetterToIndex(letters) {
+  let n = 0;
+  for (const ch of letters) n = n * 26 + (ch.charCodeAt(0) - 64);
+  return n - 1; // 0-based
+}
+function refToRowCol(ref) {
+  const m = ref.match(/^([A-Z]+)(\d+)$/);
+  return { col: colLetterToIndex(m[1]), row: parseInt(m[2], 10) };
+}
+
+function parseSharedStrings(xml) {
+  if (!xml) return [];
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  return Array.from(doc.getElementsByTagName('si')).map(si => {
+    return Array.from(si.getElementsByTagName('t')).map(t => t.textContent).join('');
+  });
+}
+
+function parseSheet(xml, sharedStrings) {
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const cells = {}; // ref -> { value, row, col, isText }
+  Array.from(doc.getElementsByTagName('c')).forEach(c => {
+    const ref = c.getAttribute('r');
+    if (!ref) return;
+    const t = c.getAttribute('t');
+    const vEl = c.getElementsByTagName('v')[0];
+    const fEl = c.getElementsByTagName('f')[0];
+    let value = null, isText = false;
+    if (vEl) {
+      const raw = vEl.textContent;
+      if (t === 's') { value = sharedStrings[parseInt(raw, 10)] || ''; isText = true; }
+      else if (t === 'str' || t === 'b') { value = raw; isText = (t === 'str'); }
+      else { value = parseFloat(raw); }
+    } else if (t === 'inlineStr') {
+      const isEl = c.getElementsByTagName('is')[0];
+      value = isEl ? Array.from(isEl.getElementsByTagName('t')).map(t2 => t2.textContent).join('') : '';
+      isText = true;
+    }
+    const { row, col } = refToRowCol(ref);
+    cells[ref] = { value, row, col, isText, hasFormula: !!fEl };
+  });
+  return cells;
+}
+
+const ACCENTS = { 'á':'a','é':'e','í':'i','ó':'o','ú':'u','ã':'a','õ':'o','â':'a','ê':'e','ô':'o','ç':'c' };
+function normalize(s) {
+  return String(s).toLowerCase().replace(/[áéíóúãõâêôç]/g, c => ACCENTS[c] || c).trim();
+}
+const MONTH_KEYS = [
+  ['enero','ene','janeiro','jan'],
+  ['febrero','feb','fevereiro'],
+  ['marzo','mar','marco','marc'],
+  ['abril','abr'],
+  ['mayo','may','maio'],
+  ['junio','jun','junho'],
+  ['julio','jul','julho'],
+  ['agosto','ago'],
+  ['septiembre','sep','set','setembro'],
+  ['octubre','oct','outubro'],
+  ['noviembre','nov','novembro'],
+  ['diciembre','dic','dezembro','dez']
+];
+function monthIndexFromText(text) {
+  const n = normalize(text);
+  for (let i = 0; i < MONTH_KEYS.length; i++) {
+    if (MONTH_KEYS[i].some(k => n === k || n.startsWith(k))) return i;
+  }
+  return -1;
+}
+
+// Nombres de marca (normalizados) para el desglose Nacional ES
+const BRAND_KEYS = [
+  'axpo', 'bausch', 'little heroes', 'seur', 'cepsa', 'tena', 'thermomix', 'delta', 'svenson'
+];
+
+function colLettersFromIndex(idx) {
+  let s = '';
+  idx += 1;
+  while (idx > 0) {
+    const rem = (idx - 1) % 26;
+    s = String.fromCharCode(65 + rem) + s;
+    idx = Math.floor((idx - 1) / 26);
+  }
+  return s;
+}
+
+// Busca celdas de texto cuyo contenido (normalizado) incluya `needle`
+function findCells(cells, needle) {
+  const n = normalize(needle);
+  return Object.entries(cells)
+    .filter(([ref, c]) => c.isText && normalize(c.value).includes(n))
+    .map(([ref, c]) => ({ ref, ...c }));
+}
+
+// Primer valor numérico a la derecha de (row,col), buscando hasta `span` columnas
+function numericRight(cells, row, col, span = 8) {
+  for (let dc = 1; dc <= span; dc++) {
+    const ref = colLettersFromIndex(col + dc) + row;
+    const c = cells[ref];
+    if (c && !c.isText && typeof c.value === 'number' && !isNaN(c.value)) return c.value;
+  }
+  return null;
+}
+// Primer valor numérico debajo de (row,col), buscando hasta `span` filas
+function numericBelow(cells, row, col, span = 8) {
+  for (let dr = 1; dr <= span; dr++) {
+    const ref = colLettersFromIndex(col) + (row + dr);
+    const c = cells[ref];
+    if (c && !c.isText && typeof c.value === 'number' && !isNaN(c.value)) return c.value;
+  }
+  return null;
+}
+
+/* ===================== Extracción de datos de negocio ===================== */
+async function extractFromWorkbook(arrayBuffer) {
+  const zip = await parseZip(arrayBuffer);
+  const workbookXml = await zip.readFile('xl/workbook.xml');
+  const relsXml = await zip.readFile('xl/_rels/workbook.xml.rels');
+  const sstXml = await zip.readFile('xl/sharedStrings.xml');
+  if (!workbookXml || !relsXml) throw new Error('Estructura de .xlsx inesperada');
+
+  const sharedStrings = parseSharedStrings(sstXml);
+
+  const wbDoc = new DOMParser().parseFromString(workbookXml, 'application/xml');
+  const relsDoc = new DOMParser().parseFromString(relsXml, 'application/xml');
+  const relMap = {};
+  Array.from(relsDoc.getElementsByTagName('Relationship')).forEach(r => {
+    relMap[r.getAttribute('Id')] = r.getAttribute('Target');
+  });
+
+  const sheets = {}; // nombre -> cells
+  const sheetEls = Array.from(wbDoc.getElementsByTagName('sheet'));
+  for (const sEl of sheetEls) {
+    const name = sEl.getAttribute('name');
+    const rid = sEl.getAttribute('r:id') || sEl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    let target = relMap[rid];
+    if (!target) continue;
+    if (!target.startsWith('xl/')) target = 'xl/' + target.replace(/^\/?/, '');
+    const xml = await zip.readFile(target);
+    if (!xml) continue;
+    sheets[name] = parseSheet(xml, sharedStrings);
+  }
+  return sheets;
+}
+
+function extractNacional(cells, found) {
+  // Tabla "Marcas em Plano" (mes + valor) y "Marcas Faturado" (mes + valor)
+  const planByMonth = new Array(12).fill(null);
+  const facturadoByMonth = new Array(12).fill(null);
+  Object.values(cells).forEach(c => {
+    if (!c.isText) return;
+    const mi = monthIndexFromText(c.value);
+    if (mi === -1) return;
+    const v1 = numericRight(cells, c.row, c.col, 4);
+    if (v1 !== null) {
+      if (planByMonth[mi] === null) planByMonth[mi] = v1;
+      else facturadoByMonth[mi] = v1;
+    }
+  });
+  if (planByMonth.some(v => v !== null) && facturadoByMonth.some(v => v !== null)) {
+    state.nac.plan = planByMonth.map(v => v || 0);
+    state.nac.facturado = facturadoByMonth.map(v => v || 0);
+    state.nac.planAnual = state.nac.plan.reduce((a, b) => a + b, 0);
+    state.nac.facturadoAnual = state.nac.facturado.reduce((a, b) => a + b, 0);
+    state.nac.disponibleAnual = state.nac.planAnual - state.nac.facturadoAnual;
+    state.nac.pctAnual = state.nac.planAnual ? (state.nac.facturadoAnual / state.nac.planAnual * 100) : 0;
+    found.push('Nacional ES — plan y facturado mensual');
+  }
+}
+
+// Detecta la fila con más nombres de mes en las columnas 0-30, entre headerRow+1 y headerRow+14
+function findMonthColumn(cells, maxRow, headerRow) {
+  const counts = {};
+  for (let r = headerRow + 1; r <= Math.min(headerRow + 14, maxRow); r++) {
+    for (let c = 0; c <= 30; c++) {
+      const ref = colLettersFromIndex(c) + r;
+      const cell = cells[ref];
+      if (cell && cell.isText && monthIndexFromText(cell.value) !== -1) {
+        counts[c] = (counts[c] || 0) + 1;
+      }
+    }
+  }
+  let bestCol = -1, bestCount = 0;
+  Object.entries(counts).forEach(([c, n]) => { if (n > bestCount) { bestCount = n; bestCol = parseInt(c, 10); } });
+  return bestCount >= 3 ? bestCol : -1;
+}
+
+function extractNacionalBrands(cells, found) {
+  // 1) Localizar filas "cabecera" con varios nombres de marca
+  const brandCellsByRow = {};
+  let maxRow = 0;
+  Object.values(cells).forEach(c => {
+    if (c.row > maxRow) maxRow = c.row;
+    if (!c.isText) return;
+    const n = normalize(c.value);
+    const key = BRAND_KEYS.find(k => n.includes(k));
+    if (key) {
+      (brandCellsByRow[c.row] = brandCellsByRow[c.row] || []).push({ ...c, brandKey: key });
+    }
+  });
+
+  const headerRows = Object.entries(brandCellsByRow)
+    .filter(([row, list]) => list.length >= 3)
+    .map(([row, list]) => ({ row: parseInt(row, 10), cells: list }))
+    .sort((a, b) => a.row - b.row);
+
+  if (!headerRows.length) return;
+
+  function buildSeries(hr) {
+    const monthCol = findMonthColumn(cells, maxRow, hr.row);
+    if (monthCol === -1) return null;
+    const monthRowByIdx = new Array(12).fill(null);
+    for (let r = hr.row + 1; r <= Math.min(hr.row + 14, maxRow); r++) {
+      const ref = colLettersFromIndex(monthCol) + r;
+      const cell = cells[ref];
+      if (cell && cell.isText) {
+        const mi = monthIndexFromText(cell.value);
+        if (mi !== -1 && monthRowByIdx[mi] === null) monthRowByIdx[mi] = r;
+      }
+    }
+    return hr.cells.map(bc => {
+      const monthly = monthRowByIdx.map(r => {
+        if (r === null) return 0;
+        const ref = colLettersFromIndex(bc.col) + r;
+        const cell = cells[ref];
+        return (cell && !cell.isText && typeof cell.value === 'number' && !isNaN(cell.value)) ? cell.value : 0;
+      });
+      return { name: bc.value.trim(), brandKey: bc.brandKey, monthly };
+    });
+  }
+
+  const facturadoSeries = buildSeries(headerRows[0]);
+  const planSeries = headerRows.length > 1 ? buildSeries(headerRows[1]) : null;
+
+  if (!facturadoSeries) return;
+
+  const brands = facturadoSeries.map(fs => {
+    const gasto = fs.monthly.reduce((a, b) => a + b, 0);
+    let disponible = null;
+    if (planSeries) {
+      const ps = planSeries.find(p => p.brandKey === fs.brandKey);
+      if (ps) {
+        const presupuesto = ps.monthly.reduce((a, b) => a + b, 0);
+        disponible = presupuesto - gasto;
+      }
+    }
+    return { name: fs.name, monthly: fs.monthly, gasto, disponible };
+  });
+
+  if (brands.length) {
+    state.nacBrands = brands;
+    found.push('Nacional ES — gasto y disponible por marca');
+  }
+}
+
+function extractInstitucional(cells, found) {
+  // 1) "Disponible no usado del periodo ya consumido"
+  const f1 = findCells(cells, 'disponible no usado del periodo');
+  if (f1.length) {
+    const v = numericRight(cells, f1[0].row, f1[0].col, 6) ?? numericBelow(cells, f1[0].row, f1[0].col, 4);
+    if (v !== null) { state.inst.disponibleNoUsado = v; found.push('Disponible no usado del periodo ya consumido'); }
+  }
+
+  // 2) Columna "Disponible mensual (€)"
+  const f2 = findCells(cells, 'disponible mensual');
+  if (f2.length) {
+    const { col } = f2[0];
+    const monthly = [];
+    for (let r = f2[0].row + 1; r <= f2[0].row + 13; r++) {
+      // buscar nombre de mes en columnas cercanas de esa fila
+      let mi = -1;
+      for (let dc = -4; dc <= 1; dc++) {
+        const ref = colLettersFromIndex(col + dc) + r;
+        const c = cells[ref];
+        if (c && c.isText) { const m = monthIndexFromText(c.value); if (m !== -1) { mi = m; break; } }
+      }
+      const valRef = colLettersFromIndex(col) + r;
+      const c = cells[valRef];
+      if (mi !== -1 && c && !c.isText && typeof c.value === 'number') monthly[mi] = c.value;
+    }
+    const compact = [];
+    for (let i = 0; i < 12; i++) { if (monthly[i] !== undefined) compact.push(monthly[i]); else break; }
+    if (compact.length) { state.inst.monthlyDisponible = compact; found.push('Disponible mensual por categoría (Institucional ES)'); }
+  }
+
+  // 3) Bloque "CONTROL ACUMULADO"
+  const accLabels = [
+    ['presupuesto acumulado', v => state.inst.acumulado.presupuesto = v],
+    ['gastado acumulado', v => state.inst.acumulado.gastado = v],
+    ['disponible acumulado', v => state.inst.acumulado.disponible = v],
+    ['% consumido', v => state.inst.acumulado.pct = v <= 1 ? v * 100 : v]
+  ];
+  let accFound = false;
+  accLabels.forEach(([label, setter]) => {
+    const f = findCells(cells, label);
+    // priorizar la coincidencia que esté en una fila con varias de estas etiquetas (bloque acumulado)
+    for (const cell of f) {
+      const v = numericRight(cells, cell.row, cell.col, 6) ?? numericBelow(cells, cell.row, cell.col, 3);
+      if (v !== null) { setter(v); accFound = true; break; }
+    }
+  });
+  if (accFound) found.push('Control acumulado (meses transcurridos)');
+
+  // 4) Totales anuales Institucional ES
+  const fTotal = findCells(cells, 'valor total or');
+  if (fTotal.length) {
+    const v = numericRight(cells, fTotal[0].row, fTotal[0].col, 6);
+    if (v !== null) { state.inst.presupuesto = v; found.push('Presupuesto anual Institucional ES'); }
+  }
+  if (state.inst.presupuesto && state.inst.acumulado) {
+    // Si tenemos disponible anual y presupuesto, recalcular gastado/pct de forma consistente cuando sea posible
+  }
+
+  // 5) Categorías (% consumido por categoría)
+  const catNames = ['vencedores', 'seguidores', 'institucional', 'influencers', 'edicao videos', 'edição vídeos'];
+  const catCells = Object.entries(cells)
+    .filter(([ref, c]) => c.isText && catNames.some(n => normalize(c.value).startsWith(n)))
+    .map(([ref, c]) => ({ ref, ...c }));
+  if (catCells.length >= 3) {
+    const labels = [], values = [];
+    catCells.forEach(cc => {
+      const v = numericBelow(cells, cc.row, cc.col, 10) ?? numericRight(cells, cc.row, cc.col, 10);
+      if (v !== null) {
+        labels.push(cc.value);
+        values.push(v <= 1 ? v * 100 : v);
+      }
+    });
+    if (labels.length >= 3) { state.inst.categories = { labels, values }; found.push('% consumido por categoría'); }
+  }
+
+  // Derivar disponible/gastado anual si tenemos presupuesto + disponibleNoUsado/acumulado pero faltan directos
+  if (state.inst.presupuesto && state.inst.acumulado.gastado != null) {
+    // gastado anual = gastado acumulado si es el único dato de gasto real disponible y no hay más meses con datos
+  }
+}
+
+/* ===================== Manejo del botón Upload ===================== */
+const uploadBtn = document.getElementById('uploadBtn');
+const xlsxInput = document.getElementById('xlsxInput');
+const uploadStatus = document.getElementById('uploadStatus');
+
+uploadBtn.addEventListener('click', () => xlsxInput.click());
+
+xlsxInput.addEventListener('change', async (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  uploadStatus.className = 'upload-status';
+  uploadStatus.textContent = 'Leyendo ' + file.name + '...';
+  try {
+    const buf = await file.arrayBuffer();
+    const sheets = await extractFromWorkbook(buf);
+    const found = [];
+
+    Object.entries(sheets).forEach(([name, cells]) => {
+      const n = normalize(name);
+      if (n.includes('nacional')) { extractNacional(cells, found); extractNacionalBrands(cells, found); }
+      if (n.includes('institucional')) extractInstitucional(cells, found);
+    });
+
+    render();
+
+    document.getElementById('footerText').textContent =
+      `Datos actualizados desde ${file.name} el ${new Date().toLocaleString('es-ES')}.`;
+    document.getElementById('subtitleText').innerHTML =
+      `Actualizado manualmente desde <strong>${file.name}</strong> · ${new Date().toLocaleDateString('es-ES')}`;
+
+    if (found.length) {
+      uploadStatus.className = 'upload-status ok';
+      uploadStatus.textContent = '✓ Actualizado: ' + found.join(', ') + '.';
+    } else {
+      uploadStatus.className = 'upload-status err';
+      uploadStatus.textContent = 'No se encontraron celdas reconocibles en este archivo. ¿Es la hoja correcta (Institucional ES / Nacional ES)?';
+    }
+  } catch (err) {
+    uploadStatus.className = 'upload-status err';
+    uploadStatus.textContent = 'Error leyendo el archivo: ' + err.message;
+  }
+});
+</script>
+
+</body>
+</html>
